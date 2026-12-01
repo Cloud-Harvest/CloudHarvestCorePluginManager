@@ -19,8 +19,6 @@ def register_definition(*, category, name, register_instances: bool = False, **a
         from os.path import abspath, expanduser
         key = (category, name)
 
-        definition_path = abspath(expanduser(getattr(definition, '__file__', '')))
-
         if not key in REGISTRY:
             REGISTRY[key] = arbitrary_metadata | {
                 "category": category,
@@ -29,7 +27,7 @@ def register_definition(*, category, name, register_instances: bool = False, **a
                 "instances": [],
                 "module": getattr(definition, '__module__', ''),
                 "qualified_name": getattr(definition, '__qualname__', ''),
-                "path": definition_path,
+                "path": abspath(expanduser(getattr(definition, '__file__', ''))),
             }
 
         if register_instances:
