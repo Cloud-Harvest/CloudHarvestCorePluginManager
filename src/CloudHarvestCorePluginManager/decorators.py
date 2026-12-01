@@ -30,7 +30,7 @@ def register_definition(*, category, name, register_instances: bool = False, **a
                 "path": abspath(expanduser(definition.__file__)) if hasattr(definition, '__file__') else None,
             }
 
-            logger.debug(f'Registered definition: {category}.{name} from module {REGISTRY[key]["module"]} at path {REGISTRY[key]["path"]}')
+            logger.debug(f'Registered definition: {category}.{name} from module {REGISTRY[key]["module"]}')
 
         if register_instances:
             original_init = getattr(definition, '__init__', None)
