@@ -27,7 +27,7 @@ def register_definition(*, category, name, register_instances: bool = False, **a
                 "instances": [],
                 "module": getattr(definition, '__module__', ''),
                 "qualified_name": getattr(definition, '__qualname__', ''),
-                "path": abspath(expanduser(getattr(definition, '__file__', ''))),
+                "path": abspath(expanduser(definition.__file__)) if hasattr(definition, '__file__') else None,
             }
 
         if register_instances:
