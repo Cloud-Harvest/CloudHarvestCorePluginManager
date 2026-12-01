@@ -18,6 +18,7 @@ packages = ["src/CloudHarvestCorePluginManager"]
 authors = [ { name = "Cloud Harvest" } ]
 classifiers = [
     "Programming Language :: Python :: 3.13",
+    "Intended Audience :: System Administrators",
 ]
 dependencies = [
     "PyYAML",
