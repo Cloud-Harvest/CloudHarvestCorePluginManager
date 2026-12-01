@@ -4,14 +4,15 @@ logger = getLogger('harvest')
 
 REGISTRY = {}
 
-def register_definition(*, category, name, **kwargs):
+def register_definition(*, category, name, register_instances: bool = False, **arbitrary_metadata):
     """
     Decorator to register a definition in the global REGISTRY.
 
     Arguments:
         category (str): The category of the definition (e.g., 'task').
         name (str): The name of the definition.
-        kwargs (dict): Arbitrary keyword arguments to store additional metadata about the definition.
+        register_instances (bool, optional): If True, instances of the class will be automatically registered in the Registry. Defaults to False.
+        arbitrary_metadata (dict): Arbitrary keyword arguments to store additional metadata about the definition.
     """
 
     def decorator(definition):
@@ -20,17 +21,31 @@ def register_definition(*, category, name, **kwargs):
 
         definition_path = abspath(expanduser(definition.__file__))
 
-        if key in REGISTRY:
-            logger.warning(f'Duplicate registration of definition {name} in category {category}. Overwriting previous definition from {REGISTRY[key]["path"]} with new definition from {definition_path}.')
+        if not key in REGISTRY:
+            REGISTRY[key] = arbitrary_metadata | {
+                "category": category,
+                "name": name,
+                "definition": definition,
+                "instances": [],
+                "module": definition.__module__,
+                "qualified_name": definition.__qualname__,
+                "path": definition_path,
+            }
 
-        REGISTRY[key] = kwargs | {
-            "category": category,
-            "name": name,
-            "definition": definition,
-            "module": definition.__module__,
-            "qualified_name": definition.__qualname__,
-            "path": definition_path,
-        }
+        if register_instances:
+            original_init = definition.__init__
+
+            def new_init(self, *args, **kwargs):
+                # Call the original __init__ method
+                original_init(self, *args, **kwargs)
+
+                # Add the instance to the Registry
+                REGISTRY[key]["instances"].append(self)
+
+            # Replace the class's __init__ method with the new one
+            definition.__init__ = new_init
+
+        # Return the class
         return definition
 
     return decorator
