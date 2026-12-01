@@ -247,7 +247,7 @@ def register_templates():
 
         REGISTRY[(f'template_{template_category}', template_registration_name)] = {
             'category': f'template_{template_category}',
-            'cls': template_data
+            'definition': template_data
         }
 
 def find_plugin_objects(key: str = None, value: str = None, limit: int = None) -> dict:
