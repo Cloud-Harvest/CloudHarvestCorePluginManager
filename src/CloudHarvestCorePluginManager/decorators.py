@@ -19,7 +19,7 @@ def register_definition(*, category, name, register_instances: bool = False, **a
         from os.path import abspath, expanduser
         key = (category, name)
 
-        definition_path = abspath(expanduser(definition.__file__))
+        definition_path = abspath(expanduser(getattr(definition, '__file__', '')))
 
         if not key in REGISTRY:
             REGISTRY[key] = arbitrary_metadata | {
@@ -27,17 +27,18 @@ def register_definition(*, category, name, register_instances: bool = False, **a
                 "name": name,
                 "definition": definition,
                 "instances": [],
-                "module": definition.__module__,
-                "qualified_name": definition.__qualname__,
+                "module": getattr(definition, '__module__', ''),
+                "qualified_name": getattr(definition, '__qualname__', ''),
                 "path": definition_path,
             }
 
         if register_instances:
-            original_init = definition.__init__
+            original_init = getattr(definition, '__init__', None)
 
             def new_init(self, *args, **kwargs):
                 # Call the original __init__ method
-                original_init(self, *args, **kwargs)
+                if original_init:
+                    original_init(self, *args, **kwargs)
 
                 # Add the instance to the Registry
                 REGISTRY[key]["instances"].append(self)
