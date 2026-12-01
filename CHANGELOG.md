@@ -1,3 +1,9 @@
+# 0.6.0
+- Refactored the plugin system to favor a more declarative approach to registering classes and instances.
+  - The `Registry` class has been replaced with a standard Python dictionary `REGISTRY`.
+  - Searches through the registry now use the `find_plugin_objects()` method.
+- Moved module under the `src` directory.
+
 # 0.5.1
 - Removed `meta.json` in favor of using `pyproject.toml`
 

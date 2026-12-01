@@ -12,9 +12,6 @@ for more information.
     - [Base Classes](#base-classes)
     - [Naming Conventions](#naming-conventions)
     - [Task Chain YAML](#task-chain-yaml)
-  - [Binaries](#binaries)
-  - [Other Languages](#other-languages)
-  - [Operating Systems](#operating-systems)
 - [How to Implement Your Plugin](#how-to-implement-your-plugin)
   - [Decorators](#decorators)
     - [`register_definition`](#register_definition)
@@ -79,69 +76,24 @@ are concatenated with a `.` to create the registration name.
 For example, a `Template` file stored in `CloudHarvestApi/api/templates/reports/harvest/nodes.yaml` would be
 registered as `harvest.nodes` with a Registration tag of `reports`.
 
-
-```python
-from CloudHarvestCorePluginManager.registry import Registry
-
-# Example of finding all report templates in the Registry
-report_templates = Registry.find(category='template', tags=['reports'], result_key='cls')
-
-# Example of finding a specific report template in the Registry
-report_template = Registry.find(category='template', name='harvest.nodes', tags=['reports'], result_key='cls')
-
-# 
-```
-
-
-```python
-
-## Binaries
-If your plugin requires an external binary, such as `aws` or `kubectl`, it will be necessary to include installation runtime in the `main()` function of `post_install.py` in the plugin's root directory. These steps will automatically be executed when the plugin is initialized by Harvest.
-> **Note** The `post_install.py` script is not required for all plugins, only those that require external binaries.
-
-> **Note** Consider that some users may be behind a corporate proxy which will make installation of some binaries difficult. Make sure to include a list of require binaries in the plugin's README.
-
-> **WARNING** The `post_install.py` script is executed with root privileges, so be sure to validate the contents of the script before running it.
-
-
-## Other Languages
-Although it is theoretically possible to implement plugins in languages other than Python, be aware that there are no plans to support other languages at this time.
-
-## Operating Systems
-Harvest is designed to run on Linux, specifically [Debian](https://www.debian.org/). All Core Cloud Harvest components are 
-designed with this in mind. If you are developing a plugin, it is recommended that you test it on a Debian-based system. 
-Users who plan to operate Harvest on other operating systems should use Docker or a virtual machine to run Harvest.
-
-To verify the target operating system version, check the contents of the `Dockerfile` in one of the Core Cloud Harvest repositories, 
-such as [CloudHarvestApi](https://github.com/Cloud-Harvest/CloudHarvestApi/blob/main/Dockerfile#L1).
-
 # How to Implement Your Plugin
-1. Use the [`decorators`](CloudHarvestCorePluginManager/decorators.py) to identify which classes and instances should be added to the Registry. Once added, you can find them using [`Registry.find_definition()` and `Registry.find_instance()`](CloudHarvestCorePluginManager/registry.py).
-2. Create a `__registry__.py` in your plugin's directory. This file should contain imports to all classes and instances you want to add to the Registry. Not all classes or instances of classes need be added; only those which the code must reference.
+The following steps are required to implement a plugin for Cloud Harvest:
+1. Import the `register_definition` decorator from `CloudHarvestCorePluginManager.decorators` module.
+2. Assign the `register_definition` decorator to your class or method definition.
 
-## Decorators
-### `register_definition`
 ```python
-# In this example, we add the MyNewTask class to the Registry.
-from CloudHarvestCoreTasks.base import BaseTask
 from CloudHarvestCorePluginManager.decorators import register_definition
+from CloudHarvestCoreTasks.tasks import BaseTask
 
-@register_definition(category='task', name='my_new_task', register_instances=False)
-class MyNewTask(BaseTask):
-  def __init__(self):
-    pass
-
-# Elsewhere in the code, use the following to execute your class:
-from CloudHarvestCorePluginManager.registry import Registry
-my_class = Registry.find(result_key='cls', name='my_new_task')[0](my_arg='my_value')
+@register_definition(name="mytask", category="task")
+class MyTask(BaseTask):
+    def __init__(self):
+        # Task implementation here
+        pass
 ```
 
-## `__registry__.py`
-```python
-# Captures definitions
-from .tasks import MyNewTask, MyOtherNewTask
-from .blueprints import my_blueprint
-```
+The API, Agent, and CLI will automatically register your class or method with the specified name and category. If your
+plugin includes templates, they will be registered with the `register_task_templates()` function.
 
 # License
 Shield: [![CC BY-NC-SA 4.0][cc-by-nc-sa-shield]][cc-by-nc-sa]
