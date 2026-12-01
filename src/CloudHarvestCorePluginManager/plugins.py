@@ -245,7 +245,7 @@ def register_templates():
         template_category = template_name.split('.')[0]
         template_registration_name = '.'.join(template_name.split('.')[1:])
 
-        REGISTRY[template_registration_name] = {
+        REGISTRY[(f'template_{template_category}', template_registration_name)] = {
             'category': f'template_{template_category}',
             'cls': template_data
         }
